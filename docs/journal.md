@@ -32,7 +32,7 @@ git push → lint (Ruff) → tests (pytest) → image Docker → scan (Trivy) �
 - [x] 2. Routes `/tasks`
 - [x] 3. Tests automatiques
 - [x] 4. Base de données PostgreSQL
-- [ ] 5. Image Docker de l'API
+- [x] 5. Image Docker de l'API
 - [ ] 6. Dépôt GitHub et pipeline
 
 ### Étape 1 : API avec `/health`
@@ -94,6 +94,36 @@ docker compose exec db psql -U tasks -c "SELECT * FROM tasks;"
 - Le mot de passe est dans `.env`, qui est ignoré par Git.
 - Un *volume* Docker garde les données même si le conteneur est supprimé.
 - Une *image* est un modèle, un *conteneur* est un programme lancé à partir de ce modèle.
+
+### Étape 5 : image Docker de l'API
+
+**Ce que j'ai fait :**
+
+- figé les versions des librairies dans `requirements.txt` (pour l'API) et `requirements-dev.txt` (pour les tests) ;
+- écrit un `Dockerfile` en deux étapes pour construire l'image de l'API ;
+- exclu `.env`, `.venv` et les tests de l'image avec `.dockerignore` ;
+- ajouté le service `api` dans `docker-compose.yml`, à côté de la base.
+
+**Pourquoi :** avant, l'API dépendait du Python installé sur mon PC. Maintenant, l'image contient tout ce qu'il lui faut, et une seule commande démarre l'API et la base.
+
+```powershell
+docker build -t tasks-api .
+docker run --rm tasks-api whoami
+docker compose up -d --build
+docker compose ps
+curl.exe http://localhost:8000/tasks
+```
+
+**Résultat :** les deux conteneurs sont `healthy`, l'API tourne avec l'utilisateur `app` et l'image pèse environ 66 Mo compressée. Le premier build a pris 176 secondes, le suivant 2,3 secondes grâce au cache.
+
+**À retenir :**
+
+- `RUN` s'exécute pendant la construction de l'image, `CMD` au démarrage du conteneur.
+- `AS builder` donne un nom à la première étape. `COPY --from=builder` récupère son résultat, et le reste n'arrive pas dans l'image finale.
+- L'API ne tourne pas en root, ce qui limite les dégâts en cas de faille.
+- Dans un conteneur, `127.0.0.1` désigne le conteneur lui-même. L'API joint donc la base par le nom du service : `db`.
+- Uvicorn écoute sur `0.0.0.0`, sinon l'API serait injoignable depuis l'extérieur du conteneur.
+- `depends_on` avec `service_healthy` fait attendre l'API jusqu'à ce que PostgreSQL soit prêt.
 
 ---
 
