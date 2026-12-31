@@ -13,6 +13,10 @@ os.environ["DATABASE_URL"] = os.environ["TEST_DATABASE_URL"]
 #Une fixture est une fonction qui prépare un environnement ou une ressource nécessaire à l'exécution des tests.
 @pytest.fixture
 def client():
+
+#Pourquoi les imports sont-ils à l'intérieur de la fonction ?
+Cela permet de retarder leur exécution jusqu'au moment où la fixture est appelée.
+
     from app.database import Base, engine
     from app.main import app
 
