@@ -1,3 +1,5 @@
+#objectif est de préparer un environnement de #test, de connecter l'application à une base #de données dédiée aux tests et de fournir un #client HTTP permettant de tester les #endpoints de l'API.
+
 import os
 
 import pytest
