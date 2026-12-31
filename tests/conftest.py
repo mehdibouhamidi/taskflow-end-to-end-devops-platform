@@ -15,7 +15,7 @@ os.environ["DATABASE_URL"] = os.environ["TEST_DATABASE_URL"]
 def client():
 
 #Pourquoi les imports sont-ils à l'intérieur de la fonction ?
-Cela permet de retarder leur exécution jusqu'au moment où la fixture est appelée.
+#Cela permet de retarder leur exécution jusqu'au moment où la fixture est appelée.
 
     from app.database import Base, engine
     from app.main import app
