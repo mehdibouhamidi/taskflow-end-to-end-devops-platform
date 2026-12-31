@@ -25,7 +25,7 @@ def client():
         yield test_client
 
 
-%Charger le fichier .env
+/*Charger le fichier .env
 Récupération des variables d'environnement.
 Sélectionner la base de test
 DATABASE_URL pointe vers TEST_DATABASE_URL.
@@ -38,4 +38,4 @@ TestClient(app).
 Exécuter les tests
 Les tests utilisent le client fourni par yield.
 Fermer le client
-Le contexte with est terminé.%
+Le contexte with est terminé.*\
