@@ -1,4 +1,5 @@
 from contextlib import asynccontextmanager
+from typing import Annotated
 
 from fastapi import Depends, FastAPI
 from pydantic import BaseModel, ConfigDict
@@ -15,6 +16,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="Tasks API", lifespan=lifespan)
+DbSession = Annotated[Session, Depends(get_db)]
 
 
 class TaskCreate(BaseModel):
@@ -35,12 +37,12 @@ def health():
 
 
 @app.get("/tasks", response_model=list[Task])
-def list_tasks(db: Session = Depends(get_db)):
+def list_tasks(db: DbSession):
     return db.scalars(select(TaskRow).order_by(TaskRow.id)).all()
 
 
 @app.post("/tasks", status_code=201, response_model=Task)
-def create_task(payload: TaskCreate, db: Session = Depends(get_db)):
+def create_task(payload: TaskCreate, db: DbSession):
     task = TaskRow(title=payload.title)
     db.add(task)
     db.commit()
